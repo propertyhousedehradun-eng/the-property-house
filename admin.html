@@ -3,33 +3,92 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Property House Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE PROPERTY HOUSE | Admin</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f4f7;font-family:Arial;color:#172b40}
-header{background:#102b46;color:white;padding:22px}
+body{
+ margin:0;background:#f2f4f7;
+ font-family:Arial,sans-serif;color:#172b40
+}
+header{
+ background:#102b46;color:white;padding:20px
+}
 header h2{margin:0}
-main{max-width:650px;margin:20px auto;padding:15px}
-.panel{background:white;padding:20px;border-radius:12px;margin-bottom:18px}
-input,select,textarea{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #ddd;border-radius:7px;font-size:15px}
-button{background:#102b46;color:white;border:0;padding:13px;border-radius:7px;font-weight:bold}
+main{max-width:700px;margin:20px auto;padding:15px}
+.panel{
+ background:white;padding:20px;
+ border-radius:12px;margin-bottom:18px
+}
+input,select,textarea{
+ width:100%;padding:13px;margin:8px 0 14px;
+ border:1px solid #ddd;border-radius:7px;
+ font-size:15px
+}
+button{
+ background:#102b46;color:white;border:0;
+ padding:13px;border-radius:7px;
+ font-weight:bold;cursor:pointer
+}
 .add{width:100%;background:#d9a744;color:#102b46}
-.item{border:1px solid #ddd;padding:14px;border-radius:9px;margin:12px 0}
 .delete{background:#b83232;margin-top:10px}
+.logout{float:right;background:#b83232}
+.item{
+ border:1px solid #ddd;padding:14px;
+ border-radius:9px;margin:12px 0
+}
+.item img{
+ width:100%;max-height:220px;
+ object-fit:cover;border-radius:8px
+}
 .small{color:#667085;font-size:13px}
+.error{color:#b83232}
+.success{color:green}
+.hidden{display:none}
 </style>
 </head>
+
 <body>
+
 <header>
 <h2>THE PROPERTY HOUSE</h2>
 <p>Admin Dashboard</p>
 </header>
+
 <main>
+
+<!-- LOGIN -->
+<div class="panel" id="loginPanel">
+<h3>Admin Login</h3>
+
+<form id="loginForm">
+<label>Email Address</label>
+<input type="email" id="email" required>
+
+<label>Password</label>
+<input type="password" id="password" required>
+
+<button type="submit">Login</button>
+</form>
+
+<p id="loginMessage" class="error"></p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+
+<div class="panel">
+<button class="logout" id="logoutBtn">Logout</button>
+<h3>Welcome Admin</h3>
+<p>Manage your property listings here.</p>
+</div>
+
 <div class="panel">
 <h3>Add New Property</h3>
 
 <form id="propertyForm">
+
 <label>Property Title</label>
 <input id="title" placeholder="3 BHK Apartment" required>
 
@@ -44,7 +103,7 @@ button{background:#102b46;color:white;border:0;padding:13px;border-radius:7px;fo
 <input id="location" placeholder="Rajpur Road, Dehradun" required>
 
 <label>Price (₹)</label>
-<input id="price" placeholder="8500000" required>
+<input id="price" type="number" min="1" placeholder="8500000" required>
 
 <label>Area (sq ft / sq yd)</label>
 <input id="area" placeholder="1500 sq ft">
@@ -55,78 +114,247 @@ button{background:#102b46;color:white;border:0;padding:13px;border-radius:7px;fo
 <label>Property Description</label>
 <textarea id="description" placeholder="Property details..."></textarea>
 
-<label>Photo URL (optional)</label>
-<input id="photo" placeholder="Image link">
+<label>Photo URL</label>
+<input id="photo" type="url" placeholder="https://example.com/photo.jpg">
 
 <button class="add" type="submit">+ Add Property</button>
+
 </form>
+
+<p id="saveMessage"></p>
 </div>
 
 <div class="panel">
 <h3>My Properties</h3>
-<div id="list"></div>
-<p class="small">Demo mode: Data is stored only in this browser on this device.</p>
+<div id="list">Loading properties...</div>
+</div>
+
 </div>
 </main>
 
-<script>
-let properties=JSON.parse(localStorage.getItem('tph_properties')||'[]');
+<script type="module">
 
-function showProperties(){
-let list=document.getElementById('list');
-list.innerHTML='';
-if(!properties.length){
-list.innerHTML='<p>No properties added yet.</p>';
-return;
-}
-properties.forEach((p,i)=>{
-let div=document.createElement('div');
-div.className='item';
-let h=document.createElement('h3');
-h.textContent=p.title;
-let info=document.createElement('p');
-info.textContent=p.type+' | '+p.location;
-let price=document.createElement('p');
-price.textContent='₹'+p.price+' | '+p.area;
-let desc=document.createElement('p');
-desc.textContent=p.description;
-let del=document.createElement('button');
-del.textContent='Delete Property';
-del.className='delete';
-del.onclick=()=>{
-if(confirm('Delete this property?')){
-properties.splice(i,1);
-save();
-}
-};
-div.append(h,info,price,desc,del);
-list.appendChild(div);
-});
-}
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
-function save(){
-localStorage.setItem('tph_properties',JSON.stringify(properties));
-showProperties();
-}
+import {
+ getAuth,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
-document.getElementById('propertyForm').onsubmit=function(e){
-e.preventDefault();
-properties.push({
-title:title.value,
-type:type.value,
-location:location.value,
-price:price.value,
-area:area.value,
-bedrooms:bedrooms.value,
-description:description.value,
-photo:photo.value
-});
-save();
-this.reset();
-alert('Property added successfully!');
+import {
+ getFirestore,
+ collection,
+ addDoc,
+ getDocs,
+ deleteDoc,
+ doc,
+ serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCWyFbeqm6-Cy3SctclSq2O2f9v-qE1sEU",
+ authDomain: "the-property-house.firebaseapp.com",
+ projectId: "the-property-house",
+ storageBucket: "the-property-house.firebasestorage.app",
+ messagingSenderId: "230943218170",
+ appId: "1:230943218170:web:2713fdc832c9cb3c776c43"
 };
 
-showProperties();
+// YOUR ADMIN UID
+const ADMIN_UID = "iW540p7cCwhaJqJ7ROrpw1SYKhA3";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loginPanel = document.getElementById("loginPanel");
+const dashboard = document.getElementById("dashboard");
+const loginMessage = document.getElementById("loginMessage");
+const saveMessage = document.getElementById("saveMessage");
+const list = document.getElementById("list");
+
+let currentUser = null;
+
+// LOGIN
+document.getElementById("loginForm").addEventListener("submit", async (e)=>{
+ e.preventDefault();
+
+ loginMessage.textContent = "Logging in...";
+
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(error){
+  loginMessage.textContent = "Login failed: " + error.message;
+ }
+});
+
+// AUTHENTICATION CHECK
+onAuthStateChanged(auth, async (user)=>{
+
+ if(user){
+
+  if(user.uid !== ADMIN_UID){
+   loginMessage.textContent = "Access denied. You are not an admin.";
+   await signOut(auth);
+   return;
+  }
+
+  currentUser = user;
+  loginPanel.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+
+  loadProperties();
+
+ }else{
+
+  currentUser = null;
+  dashboard.classList.add("hidden");
+  loginPanel.classList.remove("hidden");
+
+ }
+});
+
+// LOGOUT
+document.getElementById("logoutBtn").addEventListener("click", async ()=>{
+ await signOut(auth);
+});
+
+// ADD PROPERTY
+document.getElementById("propertyForm").addEventListener("submit", async (e)=>{
+
+ e.preventDefault();
+
+ if(!currentUser || currentUser.uid !== ADMIN_UID) return;
+
+ saveMessage.textContent = "Saving property...";
+
+ const property = {
+  title: document.getElementById("title").value.trim(),
+  type: document.getElementById("type").value,
+  location: document.getElementById("location").value.trim(),
+  price: document.getElementById("price").value,
+  area: document.getElementById("area").value.trim(),
+  bedrooms: document.getElementById("bedrooms").value.trim(),
+  description: document.getElementById("description").value.trim(),
+  photo: document.getElementById("photo").value.trim(),
+  createdAt: serverTimestamp()
+ };
+
+ try{
+
+  await addDoc(collection(db,"properties"),property);
+
+  saveMessage.textContent = "Property added successfully!";
+  saveMessage.className = "success";
+
+  document.getElementById("propertyForm").reset();
+
+  loadProperties();
+
+ }catch(error){
+
+  saveMessage.textContent = "Error: " + error.message;
+  saveMessage.className = "error";
+
+ }
+
+});
+
+// LOAD PROPERTIES
+async function loadProperties(){
+
+ if(!currentUser || currentUser.uid !== ADMIN_UID) return;
+
+ list.textContent = "Loading...";
+
+ try{
+
+  const snapshot = await getDocs(collection(db,"properties"));
+
+  list.innerHTML = "";
+
+  if(snapshot.empty){
+   list.textContent = "No properties added yet.";
+   return;
+  }
+
+  snapshot.forEach((documentSnapshot)=>{
+
+   const p = documentSnapshot.data();
+   const id = documentSnapshot.id;
+
+   const div = document.createElement("div");
+   div.className = "item";
+
+   const h = document.createElement("h3");
+   h.textContent = p.title || "Untitled Property";
+   div.appendChild(h);
+
+   if(p.photo){
+    try{
+     const photoURL = new URL(p.photo);
+     if(["https:","http:"].includes(photoURL.protocol)){
+      const img = document.createElement("img");
+      img.src = photoURL.href;
+      img.alt = p.title || "Property photo";
+      img.onerror = ()=>img.remove();
+      div.appendChild(img);
+     }
+    }catch(e){}
+   }
+
+   const info = document.createElement("p");
+   info.textContent = (p.type || "") + " | " + (p.location || "");
+   div.appendChild(info);
+
+   const price = document.createElement("p");
+   price.textContent = "₹" + (p.price || "") + " | " + (p.area || "");
+   div.appendChild(price);
+
+   const bedrooms = document.createElement("p");
+   bedrooms.textContent = p.bedrooms || "";
+   div.appendChild(bedrooms);
+
+   const desc = document.createElement("p");
+   desc.textContent = p.description || "";
+   div.appendChild(desc);
+
+   const del = document.createElement("button");
+   del.textContent = "Delete Property";
+   del.className = "delete";
+
+   del.addEventListener("click", async ()=>{
+
+    if(!confirm("Delete this property?")) return;
+
+    try{
+     await deleteDoc(doc(db,"properties",id));
+     loadProperties();
+    }catch(error){
+     alert("Delete failed: " + error.message);
+    }
+
+   });
+
+   div.appendChild(del);
+   list.appendChild(div);
+
+  });
+
+ }catch(error){
+
+  list.textContent = "Error loading properties: " + error.message;
+
+ }
+
+}
+
 </script>
 </body>
 </html>
