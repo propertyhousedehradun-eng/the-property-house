@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register | The Property House</title>
+<style>
+body{font-family:Arial;background:#f4f6f9;margin:0;padding:20px}
+.container{max-width:400px;margin:40px auto;background:white;padding:25px;border-radius:12px;box-shadow:0 3px 15px #ddd}
+h2{text-align:center;color:#172554}
+input,button{width:100%;padding:13px;margin:9px 0;box-sizing:border-box;border-radius:6px}
+input{border:1px solid #ccc}
+button{background:#172554;color:white;border:0;font-size:16px}
+p{text-align:center}
+a{color:#172554}
+#message{text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>THE PROPERTY HOUSE</h2>
+<h3>Create Account</h3>
+
+<form id="registerForm">
+<input id="name" placeholder="Full Name" required>
+<input id="mobile" type="tel" placeholder="Mobile Number" pattern="[0-9]{10}" maxlength="10" required>
+<input id="email" type="email" placeholder="Email Address" required>
+<input id="password" type="password" placeholder="Create Password (minimum 6 characters)" minlength="6" required>
+<button type="submit">Register</button>
+</form>
+
+<p id="message"></p>
+<p>Already registered? <a href="login.html">Login</a></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+ getAuth, createUserWithEmailAndPassword, updateProfile
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import {
+ getFirestore, doc, setDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyCWyFbeqm6-Cy3SctclSq2O2f9v-qE1sEU",
+ authDomain: "the-property-house.firebaseapp.com",
+ projectId: "the-property-house",
+ storageBucket: "the-property-house.firebasestorage.app",
+ messagingSenderId: "230943218170",
+ appId: "1:230943218170:web:2713fdc832c9cb3c776c43"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+document.getElementById("registerForm").addEventListener("submit", async (e) => {
+ e.preventDefault();
+ const message = document.getElementById("message");
+ const name = document.getElementById("name").value.trim();
+ const mobile = document.getElementById("mobile").value.trim();
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
+
+ message.textContent = "Please wait...";
+
+ try {
+   const result = await createUserWithEmailAndPassword(auth, email, password);
+   await updateProfile(result.user, {displayName: name});
+
+   await setDoc(doc(db, "verificationRequests", result.user.uid), {
+     name,
+     mobile,
+     email,
+     status: "pending",
+     createdAt: serverTimestamp()
+   });
+
+   message.textContent = "Registration successful! Your verification request is pending admin approval.";
+   document.getElementById("registerForm").reset();
+ } catch (error) {
+   message.textContent = error.message;
+ }
+});
+</script>
+</body>
+</html>
