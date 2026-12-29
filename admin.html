@@ -16,10 +16,11 @@ header{
  background:#102b46;color:white;padding:20px
 }
 header h2{margin:0}
-main{max-width:700px;margin:20px auto;padding:15px}
+main{max-width:750px;margin:20px auto;padding:15px}
 .panel{
  background:white;padding:20px;
- border-radius:12px;margin-bottom:18px
+ border-radius:12px;margin-bottom:18px;
+ box-shadow:0 2px 10px #0000000c
 }
 input,select,textarea{
  width:100%;padding:13px;margin:8px 0 14px;
@@ -28,11 +29,13 @@ input,select,textarea{
 }
 button{
  background:#102b46;color:white;border:0;
- padding:13px;border-radius:7px;
+ padding:12px 16px;border-radius:7px;
  font-weight:bold;cursor:pointer
 }
+button:disabled{opacity:.5;cursor:not-allowed}
 .add{width:100%;background:#d9a744;color:#102b46}
-.delete{background:#b83232;margin-top:10px}
+.delete,.reject{background:#b83232}
+.approve{background:#16834a}
 .logout{float:right;background:#b83232}
 .item{
  border:1px solid #ddd;padding:14px;
@@ -42,10 +45,17 @@ button{
  width:100%;max-height:220px;
  object-fit:cover;border-radius:8px
 }
-.small{color:#667085;font-size:13px}
+.small{color:#667085;font-size:13px;line-height:1.6}
 .error{color:#b83232}
 .success{color:green}
 .hidden{display:none}
+.status{
+ display:inline-block;padding:5px 10px;
+ border-radius:5px;font-size:12px;
+ font-weight:bold;background:#fff0ce;color:#805400
+}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1}
 </style>
 </head>
 
@@ -58,7 +68,7 @@ button{
 
 <main>
 
-<!-- LOGIN -->
+<!-- ADMIN LOGIN -->
 <div class="panel" id="loginPanel">
 <h3>Admin Login</h3>
 
@@ -75,15 +85,23 @@ button{
 <p id="loginMessage" class="error"></p>
 </div>
 
-<!-- DASHBOARD -->
+<!-- ADMIN DASHBOARD -->
 <div id="dashboard" class="hidden">
 
 <div class="panel">
 <button class="logout" id="logoutBtn">Logout</button>
 <h3>Welcome Admin</h3>
-<p>Manage your property listings here.</p>
+<p>Manage users and property listings.</p>
 </div>
 
+<!-- USER APPROVAL -->
+<div class="panel">
+<h3>Pending User Approvals</h3>
+<p class="small">Review registered users and approve or reject their requests.</p>
+<div id="pendingUsers">Loading requests...</div>
+</div>
+
+<!-- ADD PROPERTY -->
 <div class="panel">
 <h3>Add New Property</h3>
 
@@ -118,12 +136,12 @@ button{
 <input id="photo" type="url" placeholder="https://example.com/photo.jpg">
 
 <button class="add" type="submit">+ Add Property</button>
-
 </form>
 
 <p id="saveMessage"></p>
 </div>
 
+<!-- PROPERTY LIST -->
 <div class="panel">
 <h3>My Properties</h3>
 <div id="list">Loading properties...</div>
@@ -151,9 +169,11 @@ import {
  getDocs,
  deleteDoc,
  doc,
+ updateDoc,
  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
+// FIREBASE CONFIG
 const firebaseConfig = {
  apiKey: "AIzaSyCWyFbeqm6-Cy3SctclSq2O2f9v-qE1sEU",
  authDomain: "the-property-house.firebaseapp.com",
@@ -163,7 +183,7 @@ const firebaseConfig = {
  appId: "1:230943218170:web:2713fdc832c9cb3c776c43"
 };
 
-// YOUR ADMIN UID
+// ADMIN UID
 const ADMIN_UID = "iW540p7cCwhaJqJ7ROrpw1SYKhA3";
 
 const app = initializeApp(firebaseConfig);
@@ -175,13 +195,15 @@ const dashboard = document.getElementById("dashboard");
 const loginMessage = document.getElementById("loginMessage");
 const saveMessage = document.getElementById("saveMessage");
 const list = document.getElementById("list");
+const pendingUsers = document.getElementById("pendingUsers");
 
 let currentUser = null;
 
-// LOGIN
-document.getElementById("loginForm").addEventListener("submit", async (e)=>{
- e.preventDefault();
+// ADMIN LOGIN
+document.getElementById("loginForm")
+.addEventListener("submit",async(e)=>{
 
+ e.preventDefault();
  loginMessage.textContent = "Logging in...";
 
  const email = document.getElementById("email").value.trim();
@@ -192,17 +214,20 @@ document.getElementById("loginForm").addEventListener("submit", async (e)=>{
  }catch(error){
   loginMessage.textContent = "Login failed: " + error.message;
  }
+
 });
 
-// AUTHENTICATION CHECK
-onAuthStateChanged(auth, async (user)=>{
+// AUTH CHECK
+onAuthStateChanged(auth,async(user)=>{
 
  if(user){
 
   if(user.uid !== ADMIN_UID){
-   loginMessage.textContent = "Access denied. You are not an admin.";
+
+   loginMessage.textContent = "Access denied. Admin only.";
    await signOut(auth);
    return;
+
   }
 
   currentUser = user;
@@ -210,6 +235,7 @@ onAuthStateChanged(auth, async (user)=>{
   dashboard.classList.remove("hidden");
 
   loadProperties();
+  loadPendingUsers();
 
  }else{
 
@@ -218,15 +244,144 @@ onAuthStateChanged(auth, async (user)=>{
   loginPanel.classList.remove("hidden");
 
  }
+
 });
 
 // LOGOUT
-document.getElementById("logoutBtn").addEventListener("click", async ()=>{
+document.getElementById("logoutBtn")
+.addEventListener("click",async()=>{
  await signOut(auth);
 });
 
+// LOAD USER REQUESTS
+async function loadPendingUsers(){
+
+ if(!currentUser || currentUser.uid !== ADMIN_UID) return;
+
+ pendingUsers.textContent = "Loading requests...";
+
+ try{
+
+  const snapshot = await getDocs(
+   collection(db,"verificationRequests")
+  );
+
+  pendingUsers.innerHTML = "";
+
+  if(snapshot.empty){
+   pendingUsers.textContent = "No registration requests found.";
+   return;
+  }
+
+  snapshot.forEach((userDoc)=>{
+
+   const u = userDoc.data();
+   const id = userDoc.id;
+   const status = String(u.status || "pending").toLowerCase();
+
+   const box = document.createElement("div");
+   box.className = "item";
+
+   const name = document.createElement("h3");
+   name.textContent = u.name || "Unnamed User";
+
+   const email = document.createElement("p");
+   email.textContent = "Email: " + (u.email || "Not provided");
+
+   const mobile = document.createElement("p");
+   mobile.textContent = "Mobile: " + (u.mobile || "Not provided");
+
+   const uid = document.createElement("p");
+   uid.className = "small";
+   uid.textContent = "User ID: " + id;
+
+   const badge = document.createElement("span");
+   badge.className = "status";
+   badge.textContent = status.toUpperCase();
+
+   box.append(name,email,mobile,uid,badge);
+
+   if(status === "pending"){
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const approve = document.createElement("button");
+    approve.className = "approve";
+    approve.textContent = "Approve";
+
+    const reject = document.createElement("button");
+    reject.className = "reject";
+    reject.textContent = "Reject";
+
+    approve.addEventListener("click",()=>{
+     changeUserStatus(id,"approved",approve,reject);
+    });
+
+    reject.addEventListener("click",()=>{
+     changeUserStatus(id,"rejected",approve,reject);
+    });
+
+    actions.append(approve,reject);
+    box.appendChild(actions);
+
+   }
+
+   pendingUsers.appendChild(box);
+
+  });
+
+ }catch(error){
+
+  console.error(error);
+  pendingUsers.textContent =
+   "Error loading users: " + error.message;
+
+ }
+
+}
+
+// APPROVE OR REJECT USER
+async function changeUserStatus(id,newStatus,approve,reject){
+
+ if(!currentUser || currentUser.uid !== ADMIN_UID) return;
+
+ const message = newStatus === "approved"
+  ? "Approve this user?"
+  : "Reject this user?";
+
+ if(!confirm(message)) return;
+
+ approve.disabled = true;
+ reject.disabled = true;
+
+ try{
+
+  await updateDoc(
+   doc(db,"verificationRequests",id),
+   {
+    status:newStatus,
+    reviewedAt:serverTimestamp(),
+    reviewedBy:currentUser.uid
+   }
+  );
+
+  alert("User " + newStatus + " successfully!");
+  await loadPendingUsers();
+
+ }catch(error){
+
+  alert("Update failed: " + error.message);
+  approve.disabled = false;
+  reject.disabled = false;
+
+ }
+
+}
+
 // ADD PROPERTY
-document.getElementById("propertyForm").addEventListener("submit", async (e)=>{
+document.getElementById("propertyForm")
+.addEventListener("submit",async(e)=>{
 
  e.preventDefault();
 
@@ -235,15 +390,15 @@ document.getElementById("propertyForm").addEventListener("submit", async (e)=>{
  saveMessage.textContent = "Saving property...";
 
  const property = {
-  title: document.getElementById("title").value.trim(),
-  type: document.getElementById("type").value,
-  location: document.getElementById("location").value.trim(),
-  price: document.getElementById("price").value,
-  area: document.getElementById("area").value.trim(),
-  bedrooms: document.getElementById("bedrooms").value.trim(),
-  description: document.getElementById("description").value.trim(),
-  photo: document.getElementById("photo").value.trim(),
-  createdAt: serverTimestamp()
+  title:document.getElementById("title").value.trim(),
+  type:document.getElementById("type").value,
+  location:document.getElementById("location").value.trim(),
+  price:document.getElementById("price").value,
+  area:document.getElementById("area").value.trim(),
+  bedrooms:document.getElementById("bedrooms").value.trim(),
+  description:document.getElementById("description").value.trim(),
+  photo:document.getElementById("photo").value.trim(),
+  createdAt:serverTimestamp()
  };
 
  try{
@@ -271,7 +426,7 @@ async function loadProperties(){
 
  if(!currentUser || currentUser.uid !== ADMIN_UID) return;
 
- list.textContent = "Loading...";
+ list.textContent = "Loading properties...";
 
  try{
 
@@ -284,10 +439,10 @@ async function loadProperties(){
    return;
   }
 
-  snapshot.forEach((documentSnapshot)=>{
+  snapshot.forEach((propertyDoc)=>{
 
-   const p = documentSnapshot.data();
-   const id = documentSnapshot.id;
+   const p = propertyDoc.data();
+   const id = propertyDoc.id;
 
    const div = document.createElement("div");
    div.className = "item";
@@ -297,16 +452,24 @@ async function loadProperties(){
    div.appendChild(h);
 
    if(p.photo){
+
     try{
+
      const photoURL = new URL(p.photo);
+
      if(["https:","http:"].includes(photoURL.protocol)){
+
       const img = document.createElement("img");
       img.src = photoURL.href;
       img.alt = p.title || "Property photo";
       img.onerror = ()=>img.remove();
+
       div.appendChild(img);
+
      }
+
     }catch(e){}
+
    }
 
    const info = document.createElement("p");
@@ -329,15 +492,19 @@ async function loadProperties(){
    del.textContent = "Delete Property";
    del.className = "delete";
 
-   del.addEventListener("click", async ()=>{
+   del.addEventListener("click",async()=>{
 
     if(!confirm("Delete this property?")) return;
 
     try{
+
      await deleteDoc(doc(db,"properties",id));
      loadProperties();
+
     }catch(error){
+
      alert("Delete failed: " + error.message);
+
     }
 
    });
