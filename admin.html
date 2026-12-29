@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Property House Admin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f4f7;font-family:Arial;color:#172b40}
+header{background:#102b46;color:white;padding:22px}
+header h2{margin:0}
+main{max-width:650px;margin:20px auto;padding:15px}
+.panel{background:white;padding:20px;border-radius:12px;margin-bottom:18px}
+input,select,textarea{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #ddd;border-radius:7px;font-size:15px}
+button{background:#102b46;color:white;border:0;padding:13px;border-radius:7px;font-weight:bold}
+.add{width:100%;background:#d9a744;color:#102b46}
+.item{border:1px solid #ddd;padding:14px;border-radius:9px;margin:12px 0}
+.delete{background:#b83232;margin-top:10px}
+.small{color:#667085;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h2>THE PROPERTY HOUSE</h2>
+<p>Admin Dashboard</p>
+</header>
+<main>
+<div class="panel">
+<h3>Add New Property</h3>
+
+<form id="propertyForm">
+<label>Property Title</label>
+<input id="title" placeholder="3 BHK Apartment" required>
+
+<label>Property Type</label>
+<select id="type">
+<option>Buy</option>
+<option>Rent</option>
+<option>Sell</option>
+</select>
+
+<label>Location</label>
+<input id="location" placeholder="Rajpur Road, Dehradun" required>
+
+<label>Price (₹)</label>
+<input id="price" placeholder="8500000" required>
+
+<label>Area (sq ft / sq yd)</label>
+<input id="area" placeholder="1500 sq ft">
+
+<label>Bedrooms</label>
+<input id="bedrooms" placeholder="3 BHK">
+
+<label>Property Description</label>
+<textarea id="description" placeholder="Property details..."></textarea>
+
+<label>Photo URL (optional)</label>
+<input id="photo" placeholder="Image link">
+
+<button class="add" type="submit">+ Add Property</button>
+</form>
+</div>
+
+<div class="panel">
+<h3>My Properties</h3>
+<div id="list"></div>
+<p class="small">Demo mode: Data is stored only in this browser on this device.</p>
+</div>
+</main>
+
+<script>
+let properties=JSON.parse(localStorage.getItem('tph_properties')||'[]');
+
+function showProperties(){
+let list=document.getElementById('list');
+list.innerHTML='';
+if(!properties.length){
+list.innerHTML='<p>No properties added yet.</p>';
+return;
+}
+properties.forEach((p,i)=>{
+let div=document.createElement('div');
+div.className='item';
+let h=document.createElement('h3');
+h.textContent=p.title;
+let info=document.createElement('p');
+info.textContent=p.type+' | '+p.location;
+let price=document.createElement('p');
+price.textContent='₹'+p.price+' | '+p.area;
+let desc=document.createElement('p');
+desc.textContent=p.description;
+let del=document.createElement('button');
+del.textContent='Delete Property';
+del.className='delete';
+del.onclick=()=>{
+if(confirm('Delete this property?')){
+properties.splice(i,1);
+save();
+}
+};
+div.append(h,info,price,desc,del);
+list.appendChild(div);
+});
+}
+
+function save(){
+localStorage.setItem('tph_properties',JSON.stringify(properties));
+showProperties();
+}
+
+document.getElementById('propertyForm').onsubmit=function(e){
+e.preventDefault();
+properties.push({
+title:title.value,
+type:type.value,
+location:location.value,
+price:price.value,
+area:area.value,
+bedrooms:bedrooms.value,
+description:description.value,
+photo:photo.value
+});
+save();
+this.reset();
+alert('Property added successfully!');
+};
+
+showProperties();
+</script>
+</body>
+</html>
