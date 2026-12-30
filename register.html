@@ -3,45 +3,103 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Register | The Property House</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register | THE PROPERTY HOUSE</title>
+
 <style>
-body{font-family:Arial;background:#f4f6f9;margin:0;padding:20px}
-.container{max-width:400px;margin:40px auto;background:white;padding:25px;border-radius:12px;box-shadow:0 3px 15px #ddd}
-h2{text-align:center;color:#172554}
-input,button{width:100%;padding:13px;margin:9px 0;box-sizing:border-box;border-radius:6px}
-input{border:1px solid #ccc}
-button{background:#172554;color:white;border:0;font-size:16px}
-p{text-align:center}
-a{color:#172554}
-#message{text-align:center}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f2f4f7;
+ color:#222;
+}
+header{
+ background:#142b4a;
+ color:white;
+ text-align:center;
+ padding:25px 10px;
+}
+.container{
+ max-width:430px;
+ margin:35px auto;
+ background:white;
+ padding:28px;
+ border-radius:12px;
+ box-shadow:0 4px 18px #0001;
+}
+h3{text-align:center;margin-top:0}
+input{
+ width:100%;
+ padding:13px;
+ margin:9px 0;
+ border:1px solid #ccc;
+ border-radius:6px;
+ font-size:15px;
+}
+button{
+ width:100%;
+ padding:13px;
+ background:#142b4a;
+ color:white;
+ border:0;
+ border-radius:6px;
+ font-size:16px;
+ cursor:pointer;
+ margin-top:12px;
+}
+button:disabled{opacity:.6}
+p{text-align:center;font-size:14px}
+a{color:#145da0;text-decoration:none}
+#message{line-height:1.5}
 </style>
 </head>
+
 <body>
-<div class="container">
+
+<header>
 <h2>THE PROPERTY HOUSE</h2>
+Dehradun Property Portal
+</header>
+
+<div class="container">
 <h3>Create Account</h3>
 
 <form id="registerForm">
-<input id="name" placeholder="Full Name" required>
-<input id="mobile" type="tel" placeholder="Mobile Number" pattern="[0-9]{10}" maxlength="10" required>
-<input id="email" type="email" placeholder="Email Address" required>
-<input id="password" type="password" placeholder="Create Password (minimum 6 characters)" minlength="6" required>
-<button type="submit">Register</button>
+<input type="text" id="name" placeholder="Full Name" required>
+<input type="tel" id="phone" placeholder="Mobile Number" pattern="[0-9]{10}" required>
+<input type="email" id="email" placeholder="Email Address" required>
+<input type="password" id="password" placeholder="Create Password (Minimum 6 Characters)" minlength="6" required>
+
+<button type="submit" id="registerBtn">Register</button>
 </form>
 
 <p id="message"></p>
-<p>Already registered? <a href="login.html">Login</a></p>
+
+<p>Already have an account?
+<a href="login.html">Login</a></p>
+
+<p><a href="index.html">Back to Home</a></p>
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
 import {
- getAuth, createUserWithEmailAndPassword, updateProfile
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+ getAuth,
+ createUserWithEmailAndPassword
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
 import {
- getFirestore, doc, setDoc, serverTimestamp
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+ getFirestore,
+ doc,
+ setDoc,
+ serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyCWyFbeqm6-Cy3SctclSq2O2f9v-qE1sEU",
@@ -56,34 +114,56 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-document.getElementById("registerForm").addEventListener("submit", async (e) => {
+const form = document.getElementById("registerForm");
+const message = document.getElementById("message");
+const btn = document.getElementById("registerBtn");
+
+form.addEventListener("submit", async (e) => {
  e.preventDefault();
- const message = document.getElementById("message");
+
+ btn.disabled = true;
+ btn.textContent = "Please wait...";
+ message.textContent = "";
+
  const name = document.getElementById("name").value.trim();
- const mobile = document.getElementById("mobile").value.trim();
+ const phone = document.getElementById("phone").value.trim();
  const email = document.getElementById("email").value.trim();
  const password = document.getElementById("password").value;
 
- message.textContent = "Please wait...";
-
  try {
-   const result = await createUserWithEmailAndPassword(auth, email, password);
-   await updateProfile(result.user, {displayName: name});
+   const credential = await createUserWithEmailAndPassword(
+     auth,email,password
+   );
 
-   await setDoc(doc(db, "verificationRequests", result.user.uid), {
-     name,
-     mobile,
-     email,
+   await setDoc(doc(db,"users",credential.user.uid), {
+     name: name,
+     phone: phone,
+     email: email,
+     role: "user",
      status: "pending",
      createdAt: serverTimestamp()
    });
 
-   message.textContent = "Registration successful! Your verification request is pending admin approval.";
-   document.getElementById("registerForm").reset();
- } catch (error) {
+   message.style.color = "green";
+   message.textContent =
+     "Registration successful! Your account is pending Admin approval.";
+
+   form.reset();
+
+   await auth.signOut();
+
+   btn.disabled = false;
+   btn.textContent = "Register";
+
+ } catch(error) {
+   message.style.color = "red";
    message.textContent = error.message;
+   btn.disabled = false;
+   btn.textContent = "Register";
  }
 });
+
 </script>
+
 </body>
 </html>
