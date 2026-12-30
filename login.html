@@ -3,62 +3,67 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login | The Property House</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login | THE PROPERTY HOUSE</title>
 
 <style>
 *{box-sizing:border-box}
 body{
  margin:0;
  font-family:Arial,sans-serif;
- background:#f3f5f8;
- display:flex;
- justify-content:center;
- align-items:center;
- min-height:100vh;
- padding:20px;
+ background:#f2f4f7;
+ color:#222;
 }
+header{
+ background:#142b4a;
+ color:white;
+ text-align:center;
+ padding:25px 10px;
+}
+header h2{margin:0 0 7px}
 .container{
+ max-width:420px;
+ margin:45px auto;
  background:white;
- width:100%;
- max-width:400px;
- padding:30px;
- border-radius:14px;
- box-shadow:0 5px 25px #0001;
+ padding:28px;
+ border-radius:12px;
+ box-shadow:0 4px 18px #0001;
 }
-h2{text-align:center;color:#172b4d}
-p{text-align:center;color:#666}
+h3{text-align:center;margin-top:0}
 input{
  width:100%;
  padding:13px;
  margin:10px 0;
- border:1px solid #ddd;
- border-radius:7px;
+ border:1px solid #ccc;
+ border-radius:6px;
  font-size:15px;
 }
 button{
  width:100%;
  padding:13px;
- margin-top:12px;
- background:#172b4d;
+ background:#142b4a;
  color:white;
  border:0;
- border-radius:7px;
+ border-radius:6px;
  font-size:16px;
  cursor:pointer;
+ margin-top:12px;
 }
 button:disabled{opacity:.6}
-a{color:#172b4d}
-#message{text-align:center;font-size:14px;margin-top:15px}
+p{text-align:center;font-size:14px}
+a{color:#145da0;text-decoration:none}
+#message{color:#d00;line-height:1.5}
 </style>
 </head>
 
 <body>
-<div class="container">
 
+<header>
 <h2>THE PROPERTY HOUSE</h2>
-<p>Dehradun Property Portal</p>
+Dehradun Property Portal
+</header>
 
+<div class="container">
 <h3>Login to Your Account</h3>
 
 <form id="loginForm">
@@ -67,30 +72,30 @@ a{color:#172b4d}
 <button type="submit" id="loginBtn">Login</button>
 </form>
 
+<p id="message"></p>
+
 <p>Don't have an account?
 <a href="register.html">Register</a></p>
 
 <p><a href="index.html">Back to Home</a></p>
-
-<div id="message"></div>
-
 </div>
 
 <script type="module">
-
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
  getAuth,
  signInWithEmailAndPassword
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
  getFirestore,
  doc,
  getDoc
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
 const firebaseConfig = {
  apiKey: "AIzaSyCWyFbeqm6-Cy3SctclSq2O2f9v-qE1sEU",
@@ -107,54 +112,52 @@ const db = getFirestore(app);
 
 const form = document.getElementById("loginForm");
 const message = document.getElementById("message");
-const button = document.getElementById("loginBtn");
+const btn = document.getElementById("loginBtn");
 
-form.addEventListener("submit", async(e)=>{
+form.addEventListener("submit", async (e) => {
  e.preventDefault();
 
- button.disabled = true;
- message.innerText = "Please wait...";
+ btn.disabled = true;
+ btn.textContent = "Please wait...";
+ message.textContent = "";
 
- try{
+ const email = document.getElementById("email").value.trim();
+ const password = document.getElementById("password").value;
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+ try {
+   const credential = await signInWithEmailAndPassword(
+     auth,email,password
+   );
 
-  const result = await signInWithEmailAndPassword(
-   auth,email,password
-  );
+   const userRef = doc(db,"users",credential.user.uid);
+   const userSnap = await getDoc(userRef);
 
-  const userDoc = await getDoc(
-   doc(db,"users",result.user.uid)
-  );
+   if (!userSnap.exists()) {
+     await auth.signOut();
+     throw new Error("User profile not found. Contact Admin.");
+   }
 
-  if(!userDoc.exists()){
-   message.innerText = "Account approval record not found. Contact admin.";
-   button.disabled = false;
-   return;
-  }
+   const userData = userSnap.data();
 
-  const data = userDoc.data();
+   if (userData.status !== "approved" &&
+       userData.role !== "admin") {
+     await auth.signOut();
+     throw new Error("Your account is pending Admin approval.");
+   }
 
-  if(data.status !== "approved"){
-   message.innerText = "Your account is waiting for admin approval.";
-   button.disabled = false;
-   return;
-  }
+   if (userData.role === "admin") {
+     window.location.href = "admin.html";
+   } else {
+     window.location.href = "index.html";
+   }
 
-  message.innerText = "Login successful!";
-
-  window.location.href = "index.html";
-
- }catch(error){
-
-  message.innerText = error.message;
-  button.disabled = false;
-
+ } catch(error) {
+   message.textContent = error.message;
+   btn.disabled = false;
+   btn.textContent = "Login";
  }
-
 });
-
 </script>
+
 </body>
 </html>
