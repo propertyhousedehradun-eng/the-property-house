@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -52,7 +51,7 @@ button{
 button:disabled{opacity:.6}
 p{text-align:center;font-size:14px}
 a{color:#145da0;text-decoration:none}
-#message{color:#d00;line-height:1.5}
+#message{color:#d00;line-height:1.5;overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -133,6 +132,8 @@ form.addEventListener("submit", async (e) => {
  const email = document.getElementById("email").value.trim();
  const password = document.getElementById("password").value;
 
+ let loginUser = null;
+
  try {
 
    const credential = await signInWithEmailAndPassword(
@@ -140,9 +141,17 @@ form.addEventListener("submit", async (e) => {
    );
 
    const user = credential.user;
+   loginUser = user;
+
+   // DEBUG: SHOW LOGIN UID
+   message.style.color = "blue";
+   message.textContent = "Login UID: " + user.uid;
+
+   console.log("LOGIN UID:", user.uid);
 
    // ADMIN LOGIN
    if (user.uid === ADMIN_UID) {
+     message.textContent = "Admin verified. Redirecting...";
      window.location.href = "admin.html";
      return;
    }
@@ -172,16 +181,20 @@ form.addEventListener("submit", async (e) => {
      );
    }
 
-   // APPROVED USER LOGIN
+   message.textContent = "Approved. Redirecting...";
    window.location.href = "index.html";
 
  } catch(error) {
 
    console.error("Login Error:", error);
 
-   if (error.code === "permission-denied") {
+   message.style.color = "red";
+
+   if (error.code === "permission-denied" ||
+       error.code === "firestore/permission-denied") {
      message.textContent =
-       "Firebase Permission Error. Please contact Admin.";
+       "Firebase Permission Error. UID: " +
+       (loginUser ? loginUser.uid : "Not available");
    } else {
      message.textContent = error.message;
    }
