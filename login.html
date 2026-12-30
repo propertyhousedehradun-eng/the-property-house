@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Login | The Property House</title>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -46,12 +47,15 @@ button{
  font-size:16px;
  cursor:pointer;
 }
+button:disabled{opacity:.6}
 a{color:#172b4d}
 #message{text-align:center;font-size:14px;margin-top:15px}
 </style>
 </head>
+
 <body>
 <div class="container">
+
 <h2>THE PROPERTY HOUSE</h2>
 <p>Dehradun Property Portal</p>
 
@@ -60,72 +64,97 @@ a{color:#172b4d}
 <form id="loginForm">
 <input type="email" id="email" placeholder="Email Address" required>
 <input type="password" id="password" placeholder="Password" required>
-<button type="submit">Login</button>
+<button type="submit" id="loginBtn">Login</button>
 </form>
 
-<p>Don't have an account? <a href="register.html">Register</a></p>
+<p>Don't have an account?
+<a href="register.html">Register</a></p>
+
 <p><a href="index.html">Back to Home</a></p>
+
 <div id="message"></div>
+
 </div>
 
 <script type="module">
+
 import { initializeApp }
 from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
- getAuth, signInWithEmailAndPassword
+ getAuth,
+ signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 import {
- getFirestore, doc, getDoc
+ getFirestore,
+ doc,
+ getDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-// APNI EXISTING FIREBASE CONFIG YAHAN PASTE KAREIN
 const firebaseConfig = {
- apiKey: "YOUR_API_KEY",
- authDomain: "YOUR_AUTH_DOMAIN",
- projectId: "YOUR_PROJECT_ID",
- storageBucket: "YOUR_STORAGE_BUCKET",
- messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
- appId: "YOUR_APP_ID"
+ apiKey: "AIzaSyCWyFbeqm6-Cy3SctclSq2O2f9v-qE1sEU",
+ authDomain: "the-property-house.firebaseapp.com",
+ projectId: "the-property-house",
+ storageBucket: "the-property-house.firebasestorage.app",
+ messagingSenderId: "230943218170",
+ appId: "1:230943218170:web:2713fdc832c9cb3c776c43"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-document.getElementById("loginForm").addEventListener("submit",async(e)=>{
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const button = document.getElementById("loginBtn");
+
+form.addEventListener("submit", async(e)=>{
  e.preventDefault();
 
- const message=document.getElementById("message");
- message.innerText="Please wait...";
+ button.disabled = true;
+ message.innerText = "Please wait...";
 
  try{
-  const email=document.getElementById("email").value;
-  const password=document.getElementById("password").value;
 
-  const result=await signInWithEmailAndPassword(auth,email,password);
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
-  const userDoc=await getDoc(doc(db,"users",result.user.uid));
+  const result = await signInWithEmailAndPassword(
+   auth,email,password
+  );
+
+  const userDoc = await getDoc(
+   doc(db,"users",result.user.uid)
+  );
 
   if(!userDoc.exists()){
-   message.innerText="User approval record not found.";
+   message.innerText = "Account approval record not found. Contact admin.";
+   button.disabled = false;
    return;
   }
 
-  const data=userDoc.data();
+  const data = userDoc.data();
 
-  if(data.status!=="approved"){
-   message.innerText="Your account is waiting for admin approval.";
+  if(data.status !== "approved"){
+   message.innerText = "Your account is waiting for admin approval.";
+   button.disabled = false;
    return;
   }
 
-  window.location.href="index.html";
+  message.innerText = "Login successful!";
+
+  window.location.href = "index.html";
 
  }catch(error){
-  message.innerText=error.message;
+
+  message.innerText = error.message;
+  button.disabled = false;
+
  }
+
 });
+
 </script>
 </body>
 </html>
