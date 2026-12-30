@@ -8,39 +8,199 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f7f8fa;color:#172033}
-header{background:#102b46;color:white;padding:20px}
-nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.logo{font-size:22px;font-weight:bold}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f7f8fa;
+ color:#172033;
+}
+
+header{
+ background:#102b46;
+ color:white;
+ padding:20px;
+}
+
+nav{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+}
+
+.logo{
+ font-size:22px;
+ font-weight:bold;
+}
+
 .logo span{color:#e9b85b}
-.login{background:#e9b85b;color:#102b46;padding:10px 16px;border-radius:7px;text-decoration:none;font-weight:bold}
-.hero{background:linear-gradient(130deg,#102b46,#285474);color:white;padding:55px 20px;text-align:center}
-.hero h1{font-size:32px;margin:0 0 12px}
+
+.login{
+ background:#e9b85b;
+ color:#102b46;
+ padding:10px 18px;
+ border-radius:7px;
+ text-decoration:none;
+ font-weight:bold;
+}
+
+.hero{
+ background:linear-gradient(130deg,#102b46,#285474);
+ color:white;
+ padding:55px 20px;
+ text-align:center;
+}
+
+.hero h1{
+ font-size:32px;
+ margin:0 0 12px;
+}
+
 .hero p{color:#dce7ef}
-.search{background:white;color:#172033;padding:18px;border-radius:12px;max-width:600px;margin:25px auto 0}
-.search input{width:100%;padding:14px;border:1px solid #ddd;border-radius:7px;font-size:16px}
-.tabs{display:flex;gap:10px;justify-content:center;margin-bottom:15px;flex-wrap:wrap}
-.tabs button{border:0;padding:10px 18px;border-radius:7px;background:#e9edf2;font-weight:bold;cursor:pointer}
+
+.search{
+ background:white;
+ color:#172033;
+ padding:18px;
+ border-radius:12px;
+ max-width:600px;
+ margin:25px auto 0;
+}
+
+.search input{
+ width:100%;
+ padding:14px;
+ border:1px solid #ddd;
+ border-radius:7px;
+ font-size:16px;
+}
+
+.tabs{
+ display:flex;
+ gap:10px;
+ justify-content:center;
+ margin-bottom:15px;
+ flex-wrap:wrap;
+}
+
+.tabs button{
+ border:0;
+ padding:10px 18px;
+ border-radius:7px;
+ background:#e9edf2;
+ font-weight:bold;
+ cursor:pointer;
+}
+
 .tabs button.active{background:#e9b85b}
-.searchBtn{background:#e9b85b;border:0;padding:13px 30px;border-radius:7px;font-weight:bold;cursor:pointer}
-.container{padding:30px 18px;max-width:1100px;margin:auto}
+
+.searchBtn{
+ background:#e9b85b;
+ border:0;
+ padding:13px 30px;
+ border-radius:7px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.container{
+ padding:30px 18px;
+ max-width:1100px;
+ margin:auto;
+}
+
 h2{font-size:24px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #00000012}
-.photo{height:190px;background:#dce5eb;display:flex;align-items:center;justify-content:center;color:#536779;font-size:42px}
-.photo img{width:100%;height:100%;object-fit:cover}
+
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+ gap:18px;
+}
+
+.card{
+ background:white;
+ border-radius:12px;
+ overflow:hidden;
+ box-shadow:0 3px 12px #00000012;
+}
+
+.photo{
+ height:190px;
+ background:#dce5eb;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#536779;
+ font-size:42px;
+}
+
+.photo img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+
 .card-content{padding:17px}
+
 .card h3{margin:5px 0 10px}
-.price{color:#bd8428;font-size:20px;font-weight:bold}
-.details{color:#667085;font-size:14px;line-height:1.6}
-.type{display:inline-block;background:#e9edf2;padding:5px 10px;border-radius:5px;font-size:12px;font-weight:bold}
-.contact{display:block;text-align:center;background:#102b46;color:white;padding:12px;border-radius:7px;text-decoration:none;margin-top:15px}
-.note{color:#687385;font-size:14px}
-footer{background:#102b46;color:white;text-align:center;padding:28px 15px;margin-top:35px}
-.empty{text-align:center;background:white;padding:30px;border-radius:10px;color:#667085}
+
+.price{
+ color:#bd8428;
+ font-size:20px;
+ font-weight:bold;
+}
+
+.details{
+ color:#667085;
+ font-size:14px;
+ line-height:1.6;
+}
+
+.type{
+ display:inline-block;
+ background:#e9edf2;
+ padding:5px 10px;
+ border-radius:5px;
+ font-size:12px;
+ font-weight:bold;
+}
+
+.contact{
+ display:block;
+ text-align:center;
+ background:#102b46;
+ color:white;
+ padding:12px;
+ border-radius:7px;
+ text-decoration:none;
+ margin-top:15px;
+}
+
+.note{
+ color:#687385;
+ font-size:14px;
+}
+
+footer{
+ background:#102b46;
+ color:white;
+ text-align:center;
+ padding:28px 15px;
+ margin-top:35px;
+}
+
+.empty{
+ text-align:center;
+ background:white;
+ padding:30px;
+ border-radius:10px;
+ color:#667085;
+}
+
 @media(max-width:480px){
-.hero h1{font-size:27px}
-.logo{font-size:18px}
+ .hero h1{font-size:27px}
+ .logo{font-size:18px}
 }
 </style>
 </head>
@@ -50,11 +210,14 @@ footer{background:#102b46;color:white;text-align:center;padding:28px 15px;margin
 <header>
 <nav>
 <div class="logo">THE PROPERTY <span>HOUSE</span></div>
-<a class="login" href="mailto:propertyhouse.dehradun@outlook.com">Login</a>
+
+<a class="login" href="login.html">Login / Register</a>
+
 </nav>
 </header>
 
 <section class="hero">
+
 <h1>Find Your Dream Property</h1>
 <p>Discover Genuine Properties in Dehradun</p>
 
@@ -66,10 +229,13 @@ footer{background:#102b46;color:white;text-align:center;padding:28px 15px;margin
 <button data-type="Sell">Sell</button>
 </div>
 
-<input id="search" placeholder="Search location, area or property...">
+<input id="search"
+placeholder="Search location, area or property...">
 
 <p>
-<button class="searchBtn" id="searchBtn">Search Properties</button>
+<button class="searchBtn" id="searchBtn">
+Search Properties
+</button>
 </p>
 
 </div>
@@ -80,18 +246,22 @@ footer{background:#102b46;color:white;text-align:center;padding:28px 15px;margin
 <h2>Explore Properties</h2>
 <p>Find the right property for your needs.</p>
 
-<div id="status" class="note">Loading properties...</div>
+<div id="status" class="note">
+Loading properties...
+</div>
 
 <div class="cards" id="cards"></div>
 
 </main>
 
 <footer>
+
 <h3>THE PROPERTY HOUSE</h3>
 <p>Your Trusted Property Partner</p>
 <p>Dehradun, Uttarakhand</p>
 <p>Contact: propertyhouse.dehradun@outlook.com</p>
 <p>© 2026 The Property House</p>
+
 </footer>
 
 <script type="module">
@@ -124,31 +294,31 @@ const cards = document.getElementById("cards");
 const status = document.getElementById("status");
 const searchInput = document.getElementById("search");
 
-// Format Indian currency
 function formatPrice(value){
  const number = Number(value);
  if(!Number.isFinite(number)) return "Price on request";
  return "₹" + number.toLocaleString("en-IN");
 }
 
-// Validate photo URL
 function validPhoto(value){
  try{
   const url = new URL(value);
-  return ["https:","http:"].includes(url.protocol) ? url.href : "";
+  return ["https:","http:"].includes(url.protocol)
+   ? url.href : "";
  }catch(e){
   return "";
  }
 }
 
-// Load properties from Firebase
 async function loadProperties(){
 
  status.textContent = "Loading properties...";
 
  try{
 
-  const snapshot = await getDocs(collection(db,"properties"));
+  const snapshot = await getDocs(
+   collection(db,"properties")
+  );
 
   properties = snapshot.docs.map(d => ({
    id:d.id,
@@ -167,7 +337,6 @@ async function loadProperties(){
 
 }
 
-// Display property cards
 function renderProperties(){
 
  cards.innerHTML = "";
@@ -181,7 +350,11 @@ function renderProperties(){
    selectedType.toLowerCase();
 
   const searchable = [
-   p.title,p.location,p.area,p.bedrooms,p.description
+   p.title,
+   p.location,
+   p.area,
+   p.bedrooms,
+   p.description
   ].join(" ").toLowerCase();
 
   return typeMatch && searchable.includes(query);
@@ -191,11 +364,11 @@ function renderProperties(){
  if(filtered.length === 0){
 
   status.textContent = "";
+
   cards.innerHTML =
    '<div class="empty">No properties found. Please try another search.</div>';
 
   return;
-
  }
 
  status.textContent =
@@ -217,7 +390,9 @@ function renderProperties(){
    img.src = photoURL;
    img.alt = p.title || "Property";
    img.loading = "lazy";
+
    img.onerror = () => {
+    img.remove();
     photo.textContent = "⌂";
    };
 
@@ -253,9 +428,11 @@ function renderProperties(){
 
   const contact = document.createElement("a");
   contact.className = "contact";
+
   contact.href =
    "mailto:propertyhouse.dehradun@outlook.com?subject=" +
    encodeURIComponent("Enquiry: " + (p.title || "Property"));
+
   contact.textContent = "Enquire Now";
 
   content.append(type,title,location,price,details,contact);
@@ -266,15 +443,15 @@ function renderProperties(){
 
 }
 
-// Category buttons
-document.querySelectorAll(".tabs button").forEach(button => {
+document.querySelectorAll(".tabs button")
+.forEach(button => {
 
  button.addEventListener("click",()=>{
 
   selectedType = button.dataset.type;
 
   document.querySelectorAll(".tabs button")
-   .forEach(b => b.classList.remove("active"));
+  .forEach(b => b.classList.remove("active"));
 
   button.classList.add("active");
 
@@ -284,13 +461,11 @@ document.querySelectorAll(".tabs button").forEach(button => {
 
 });
 
-// Search
 document.getElementById("searchBtn")
- .addEventListener("click",renderProperties);
+.addEventListener("click",renderProperties);
 
 searchInput.addEventListener("input",renderProperties);
 
-// Start
 loadProperties();
 
 </script>
